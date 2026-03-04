@@ -1,24 +1,24 @@
-## Chrome ブラウザ操作ルール（chrome-devtools-mcp）
+## Chrome Browser Operation Rules (chrome-devtools-mcp)
 
 ```
-ブラウザ操作が必要
-  ├─ 情報取得・スクロール・フォーム操作・クリック
-  │    → evaluate_script（CSS セレクタ/テキストで特定）
-  │    → take_screenshot で結果確認
+Browser operation needed
+  ├─ Info retrieval / scroll / form / click
+  │    → evaluate_script (CSS selector / text match)
+  │    → take_screenshot to verify
   │
-  └─ evaluate_script で要素を特定できない場合のみ
-       → take_snapshot で uid 取得 → click(uid) / fill(uid)
+  └─ Only when evaluate_script cannot identify elements
+       → take_snapshot for uid → click(uid) / fill(uid)
 ```
 
-**evaluate_script を常に最初に試す。take_snapshot はフォールバック。**
+**Always try evaluate_script first. take_snapshot is a fallback.**
 
-take_snapshot は a11y ツリー全体（200KB超）を返すため後処理が必要。evaluate_script なら必要なデータだけを JSON で返せる。
+take_snapshot returns the full a11y tree (200KB+), requiring extra tool calls. evaluate_script returns only the needed data as JSON.
 
-### 必須ルール
+### Rules
 
-1. **click/fill は uid 必須** — snapshot の uid を使う。座標指定は非対応
-2. **ページ遷移後は snapshot 再取得** — uid は一時的。SPA 内画面切替も含む
-3. **ブラウザ操作は他ツールと並列にしない** — 巻き添え失敗を防止
-4. **`handle_dialog` は `accept` / `dismiss`** — `decline` は無効値
-5. **`confirm()` が出るページは `initScript` で制御** — `window.confirm = () => false` を注入
-6. **ダイアログ発生時は先に処理** — snapshot 前に `handle_dialog` を実行
+1. **click/fill requires uid** — Use uid from snapshot. No coordinate support
+2. **Re-fetch snapshot after navigation** — uids are ephemeral. Includes SPA transitions
+3. **No parallel browser ops** — Prevents collateral failures
+4. **`handle_dialog` accepts `accept` / `dismiss`** — `decline` is invalid
+5. **Use `initScript` for `confirm()` pages** — Inject `window.confirm = () => false`
+6. **Handle dialogs first** — Run `handle_dialog` before snapshot
