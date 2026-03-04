@@ -183,6 +183,25 @@ curl -s --max-time 1 "http://127.0.0.1:$PORT/json/version"
 }
 ```
 
+### Step 3.5: CLAUDE.md に Chrome 操作ルールを追加
+
+テンプレートファイル `~/.claude/templates/claudemd-chrome.md` が存在する場合、プロジェクトの CLAUDE.md に Chrome 操作ルールを追加する。
+
+1. CLAUDE.md が存在しない → テンプレートの内容で新規作成
+2. CLAUDE.md が存在し、`chrome-devtools-mcp` を含まない → 末尾に追記
+3. CLAUDE.md が存在し、`chrome-devtools-mcp` を含む → スキップ
+
+```bash
+TEMPLATE="$HOME/.claude/templates/claudemd-chrome.md"
+if [[ -f "$TEMPLATE" ]]; then
+  if [[ -f "CLAUDE.md" ]]; then
+    grep -q 'chrome-devtools-mcp' CLAUDE.md 2>/dev/null || { echo "" >> CLAUDE.md; cat "$TEMPLATE" >> CLAUDE.md; }
+  else
+    cat "$TEMPLATE" > CLAUDE.md
+  fi
+fi
+```
+
 ### Step 4: Chrome を起動
 
 ```bash
