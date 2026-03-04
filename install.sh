@@ -35,6 +35,12 @@ if [[ "${1:-}" == "--uninstall" ]]; then
     warn "Skill directory not found"
   fi
 
+  # Remove templates
+  if [[ -f "$CLAUDE_DIR/templates/claudemd-chrome.md" ]]; then
+    rm "$CLAUDE_DIR/templates/claudemd-chrome.md"
+    ok "Removed $CLAUDE_DIR/templates/claudemd-chrome.md"
+  fi
+
   # Remove scripts
   for script in chrome-workspace.sh chrome-workspace-init.sh chrome-cache-check.sh chrome-cache-clean.sh; do
     if [[ -f "$SCRIPTS_DIR/$script" ]]; then
@@ -139,8 +145,16 @@ mkdir -p "$SKILLS_DIR"
 cp "$REPO_DIR/skills/chrome-workspace/SKILL.md" "$SKILLS_DIR/SKILL.md"
 ok "Copied SKILL.md to $SKILLS_DIR/"
 
-# 2. Copy scripts
+# 2. Copy templates
+echo "Installing templates..."
+TEMPLATES_DIR="$CLAUDE_DIR/templates"
+mkdir -p "$TEMPLATES_DIR"
+cp "$REPO_DIR/templates/claudemd-chrome.md" "$TEMPLATES_DIR/claudemd-chrome.md"
+ok "Copied claudemd-chrome.md to $TEMPLATES_DIR/"
+
+# 3. Copy scripts
 echo "Installing scripts..."
+
 mkdir -p "$SCRIPTS_DIR"
 for script in chrome-workspace.sh chrome-workspace-init.sh chrome-cache-check.sh chrome-cache-clean.sh; do
   cp "$REPO_DIR/scripts/$script" "$SCRIPTS_DIR/$script"
@@ -148,7 +162,7 @@ for script in chrome-workspace.sh chrome-workspace-init.sh chrome-cache-check.sh
   ok "Installed $script"
 done
 
-# 3. Initialize port counter
+# 4. Initialize port counter
 if [[ ! -f "$PORT_FILE" ]]; then
   echo "9222" > "$PORT_FILE"
   ok "Initialized chrome-next-port to 9222"
@@ -156,7 +170,7 @@ else
   warn "chrome-next-port already exists ($(cat "$PORT_FILE"))"
 fi
 
-# 4. Add to .zshrc
+# 5. Add to .zshrc
 echo "Configuring shell..."
 touch "$ZSHRC"
 
