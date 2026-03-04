@@ -27,6 +27,18 @@ description: |
 
 `.mcp.json` に `chrome` エントリが既にある場合、このプロジェクトはセットアップ済み。
 
+まず CLAUDE.md に Chrome 操作ルールがなければ追加する（Step 3.5 と同じロジック）:
+```bash
+TEMPLATE="$HOME/.claude/templates/claudemd-chrome.md"
+if [[ -f "$TEMPLATE" ]]; then
+  if [[ -f "CLAUDE.md" ]]; then
+    grep -q 'chrome-devtools-mcp' CLAUDE.md 2>/dev/null || { echo "" >> CLAUDE.md; cat "$TEMPLATE" >> CLAUDE.md; }
+  else
+    cat "$TEMPLATE" > CLAUDE.md
+  fi
+fi
+```
+
 1. `.mcp.json` からポート番号を取得（`--browserUrl` の値からパース）
 2. ワークスペース名を特定: `~/.chrome-workspaces/*/.port` を検索してポート番号が一致するディレクトリ名を取得
    - `.port` ファイルが見つからない場合はバックフィル: 各ディレクトリに対して `echo "<PORT>" > ~/.chrome-workspaces/<name>/.port` を実行してからマッチングをやり直す
