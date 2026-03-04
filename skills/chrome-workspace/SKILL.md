@@ -27,6 +27,20 @@ description: |
 
 `.mcp.json` に `chrome` エントリが既にある場合、このプロジェクトはセットアップ済み。
 
+まず CLAUDE.md に Chrome 操作ルールがなければ追加する（Step 3.5 と同じロジック）:
+```bash
+TEMPLATE="$HOME/.claude/templates/claudemd-chrome.md"
+if [[ -f "$TEMPLATE" ]]; then
+  if [[ -f "CLAUDE.md" ]]; then
+    grep -q 'chrome-devtools-mcp' CLAUDE.md 2>/dev/null || { echo "" >> CLAUDE.md; cat "$TEMPLATE" >> CLAUDE.md; }
+  else
+    cat "$TEMPLATE" > CLAUDE.md
+  fi
+fi
+```
+CLAUDE.md を新規作成または追記した場合は、管理メニューの操作完了後に以下を報告に追加する:
+- 「CLAUDE.md に Chrome 操作ルールを追加しました。反映にはセッション再起動が必要です（`/exit` → `claude`）」
+
 1. `.mcp.json` からポート番号を取得（`--browserUrl` の値からパース）
 2. ワークスペース名を特定: `~/.chrome-workspaces/*/.port` を検索してポート番号が一致するディレクトリ名を取得
    - `.port` ファイルが見つからない場合はバックフィル: 各ディレクトリに対して `echo "<PORT>" > ~/.chrome-workspaces/<name>/.port` を実行してからマッチングをやり直す
@@ -181,6 +195,25 @@ curl -s --max-time 1 "http://127.0.0.1:$PORT/json/version"
     }
   }
 }
+```
+
+### Step 3.5: CLAUDE.md に Chrome 操作ルールを追加
+
+テンプレートファイル `~/.claude/templates/claudemd-chrome.md` が存在する場合、プロジェクトの CLAUDE.md に Chrome 操作ルールを追加する。
+
+1. CLAUDE.md が存在しない → テンプレートの内容で新規作成
+2. CLAUDE.md が存在し、`chrome-devtools-mcp` を含まない → 末尾に追記
+3. CLAUDE.md が存在し、`chrome-devtools-mcp` を含む → スキップ
+
+```bash
+TEMPLATE="$HOME/.claude/templates/claudemd-chrome.md"
+if [[ -f "$TEMPLATE" ]]; then
+  if [[ -f "CLAUDE.md" ]]; then
+    grep -q 'chrome-devtools-mcp' CLAUDE.md 2>/dev/null || { echo "" >> CLAUDE.md; cat "$TEMPLATE" >> CLAUDE.md; }
+  else
+    cat "$TEMPLATE" > CLAUDE.md
+  fi
+fi
 ```
 
 ### Step 4: Chrome を起動

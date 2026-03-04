@@ -52,6 +52,31 @@ with open(settings_path, "w") as f:
     f.write("\n")
 PYEOF
 
+# Add Chrome rules to CLAUDE.md if not present
+CLAUDEMD="CLAUDE.md"
+TEMPLATE_DIR="$(dirname "$(dirname "$(readlink -f "$0")")")/templates"
+TEMPLATE="$HOME/.claude/templates/claudemd-chrome.md"
+
+# Fallback: check repo templates dir
+if [[ ! -f "$TEMPLATE" ]] && [[ -f "$TEMPLATE_DIR/claudemd-chrome.md" ]]; then
+  TEMPLATE="$TEMPLATE_DIR/claudemd-chrome.md"
+fi
+
+if [[ -f "$TEMPLATE" ]]; then
+  if [[ -f "$CLAUDEMD" ]]; then
+    if ! grep -q 'chrome-devtools-mcp' "$CLAUDEMD" 2>/dev/null; then
+      echo "" >> "$CLAUDEMD"
+      cat "$TEMPLATE" >> "$CLAUDEMD"
+      echo "  Added Chrome rules to existing CLAUDE.md"
+    else
+      echo "  CLAUDE.md already contains Chrome rules"
+    fi
+  else
+    cat "$TEMPLATE" > "$CLAUDEMD"
+    echo "  Created CLAUDE.md with Chrome rules"
+  fi
+fi
+
 echo "Workspace '$NAME' configured:"
 echo "  Port: $PORT"
 echo "  Project: $(pwd)"
