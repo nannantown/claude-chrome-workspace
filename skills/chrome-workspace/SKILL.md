@@ -38,6 +38,8 @@ if [[ -f "$TEMPLATE" ]]; then
   fi
 fi
 ```
+CLAUDE.md を新規作成または追記した場合は、管理メニューの操作完了後に以下を報告に追加する:
+- 「CLAUDE.md に Chrome 操作ルールを追加しました。反映にはセッション再起動が必要です（`/exit` → `claude`）」
 
 1. `.mcp.json` からポート番号を取得（`--browserUrl` の値からパース）
 2. ワークスペース名を特定: `~/.chrome-workspaces/*/.port` を検索してポート番号が一致するディレクトリ名を取得
